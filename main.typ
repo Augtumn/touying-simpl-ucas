@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.3": *
+#import "@preview/touying:0.8.0": *
 #import "@preview/fletcher:0.5.8" as fletcher: diagram, edge, node
 #import "theme.typ": *
 #import "custom-outline.typ": custom-outline

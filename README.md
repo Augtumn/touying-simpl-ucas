@@ -53,6 +53,7 @@
 
 - 建议使用 [VSCode](https://code.visualstudio.com/) + [Tinymist](https://github.com/Myriad-Dreamin/tinymist)，仓库已附带 `.vscode/settings.json`
 - Typst **0.15.1**（与 `typst.toml` 中的 `compiler` 字段一致）
+- Touying **0.8.0**（与源码中的 `#import` 一致；0.8 需要 Typst 0.15+）
 - 务必安装字体
   - Times New Roman
   - [Source Han Serif SC](https://source.typekit.com/source-han-serif/cn/)
@@ -62,7 +63,7 @@
 ### 最小可运行示例
 
 ```typst
-#import "@preview/touying:0.6.3": *
+#import "@preview/touying:0.8.0": *
 #import "theme.typ": *
 #import "color-themes.typ": theme-ucas
 
@@ -95,6 +96,23 @@ typst compile main.typ
 
 首次使用 Typst 包（`@preview/...`）时需要联网拉取依赖；之后会使用本地缓存。
 
+### 导出模式（Touying 0.8）
+
+同一份源码可以导出为放映版、阅读版（handout）或 A4 文章式讲稿：
+
+```bash
+# 放映版（默认）
+typst compile --root . main.typ
+
+# 阅读版：动画折叠到最后状态，适合课前发给听众
+typst compile --root . --input export-mode=handout main.typ
+
+# 文章式：A4 流式排版，适合讲稿/讲义
+typst compile --root . --input export-mode=article main.typ
+```
+
+说明：`article` 模式需要配置 `config-article(...)`（映射标题/作者等字段，或用 `article-text` 写讲稿正文），否则标题块会使用 article 主题的占位内容；`handout` 模式的页脚总页数不变，动画子页会折叠。
+
 ## 主题入口：`university-theme`
 
 `theme.typ` 的核心入口为：
@@ -107,7 +125,7 @@ typst compile main.typ
 
 | 参数               | 默认值                     | 实际作用                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------ |
-| `aspect-ratio`   | `DEFAULT-ASPECT-RATIO`（"16-9"） | 仅允许 `"16-9"` / `"4-3"`，不合法会 `assert`                     |
+| `aspect-ratio`   | `DEFAULT-ASPECT-RATIO`（"16-9"） | 支持 `"16-9"`、`"4-3"` 及任意 `"W-H"`（如 `"16-10"`），不合法会 `assert` |
 | `progress-bar`   | `true`                   | 控制内容页页眉进度条显示                                                 |
 | `header`         | 当前二级标题               | 页眉左侧内容函数                                                         |
 | `header-right`   | 一级标题 +`logo-header`  | 页眉右侧内容函数                                                         |
@@ -129,7 +147,7 @@ typst compile main.typ
 
 `university-theme` 内部做了 5 件关键事情：
 
-1. 校验宽高比，合并配色（`default-colors` + 用户覆盖）。
+1. 校验宽高比并解析页面参数，合并配色（`default-colors` + 用户覆盖）。
 2. 配置页面：纸张比例、背景色、页边距、页眉页脚位置。
 3. 注册函数：`slide-fn: slide`、`new-section-slide-fn: new-section-slide`。
 4. 初始化样式：正文/标题/图注颜色与编号。
@@ -334,7 +352,7 @@ typst compile main.typ
 
 ## 已知行为与注意事项
 
-1. `aspect-ratio` 只能是 `"16-9"` 或 `"4-3"`（对应 Typst 内置 presentation 纸张）。
+1. `aspect-ratio` 默认为 `"16-9"`，也支持 `"4-3"` 或任意 `"W-H"`（如 `"16-10"`）。示例内容中的固定宽度图片、Fletcher 图表按 16:9 调校，切换比例时请自行检查是否溢出。
 2. Typst 不会对"内容超出单页可用高度"报错，内容会压到页脚甚至被裁剪。请自行控制单页信息量；内容偏多时可用 `#slide(..., size: 20pt)` 缩小正文，或拆分页面。
 3. 标题页、章节页、聚焦页、空白页、矩阵页默认冻结页码计数；页脚显示的是"幻灯片序号/总页数"，与 PDF 物理页码可能不同（目录页中的页码同样是幻灯片序号）。
 4. `outline-slide` 默认使用 Typst 原生 `outline()`；上下文感知行为请通过 `outline-fn` 注入 `custom-outline`。
@@ -342,6 +360,7 @@ typst compile main.typ
 6. `composer: 100%` 表示单列布局，两个 body 会上下堆叠；需要并排请使用数组列宽。
 7. 行内 `quote` 的引号由 `main.typ` 中的 show 规则补齐；块引用保留 Typst 默认缩进。
 8. 字体缺失时 Typst 会回退到系统可用字体；CI 中通过安装 Noto CJK 保证中文正常渲染。
+9. Touying 0.8 的 `export-mode` 支持 `slides`/`handout`/`article`；`article` 模式需自行配置 `config-article(...)`，默认标题块是占位内容。`detect-overflow` 需要 `breakable: false`，本主题默认未开启。
 
 ## 常见定制配方
 
@@ -396,9 +415,9 @@ typst compile main.typ
 
 ## 开发与验证
 
-- 编译：`typst compile --root . main.typ`
+- 编译：`typst compile --root . main.typ`（另有 `handout` / `article` 导出模式，见上文）
 - 语法/格式：VSCode + Tinymist（typstyle）
-- CI：GitHub Actions（`.github/workflows/build.yml`）使用 Typst 0.15.1 + Noto CJK 字体编译
+- CI：GitHub Actions（`.github/workflows/build.yml`）使用 Typst 0.15.1 + Noto CJK 字体，编译 slides / handout / article 三种产物
 - 素材命名统一为 ASCII，避免跨平台/脚本路径问题
 - 如计划二次开发，建议按顺序阅读：
 

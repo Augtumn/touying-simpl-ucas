@@ -1,11 +1,10 @@
-#import "@preview/touying:0.6.3": *
+#import "@preview/touying:0.8.0": *
 #import "custom-outline.typ": custom-outline
 
 // ============================================================================
 // 常量定义 / Constants
 // ============================================================================
 
-#let SUPPORTED-ASPECT-RATIOS = ("16-9", "4-3")
 #let DEFAULT-ASPECT-RATIO = "16-9"
 #let DEFAULT-GRID-GUTTER = 10pt
 #let DEFAULT-LOGO-HEIGHT = 2.3cm
@@ -14,14 +13,15 @@
 // 工具函数 / Utility Functions
 // ============================================================================
 
-/// 验证宽高比参数 / Validate aspect ratio parameter
+/// 验证宽高比参数并返回页面参数 / Validate aspect ratio and return page args
 ///
-/// 确保传入的宽高比在支持的列表 `SUPPORTED-ASPECT-RATIOS` 中。
+/// 支持 Typst 内置的 `"16-9"` / `"4-3"`，以及任意 `"W-H"` 格式（如 `"16-10"`）。
+/// 校验逻辑直接复用 Touying 的 `utils.page-args-from-aspect-ratio`。
+#let aspect-ratio-page-args(ratio) = utils.page-args-from-aspect-ratio(ratio)
+
+/// 兼容旧接口：仅做校验 / Backward-compatible validation only
 #let validate-aspect-ratio(ratio) = {
-  assert(
-    ratio in SUPPORTED-ASPECT-RATIOS,
-    message: "aspect-ratio must be one of " + SUPPORTED-ASPECT-RATIOS.map(str).join(", ") + ", got: " + str(ratio),
-  )
+  let _ = aspect-ratio-page-args(ratio)
 }
 
 /// 配置背景参数 / Configure background parameters
@@ -675,7 +675,7 @@
 /// ```
 ///
 /// 参数说明 / Parameters:
-/// - `aspect-ratio`: 幻灯片宽高比（默认 "16-9"，可选 "4-3"）
+/// - `aspect-ratio`: 幻灯片宽高比（默认 "16-9"；也可用 "4-3" 或任意 "W-H"，如 "16-10"）
 /// - `progress-bar`: 是否显示进度条（默认 true）
 /// - `header`: 页眉左侧内容（默认显示二级标题）
 /// - `header-right`: 页眉右侧内容（默认显示一级标题和 `logo-header`）
@@ -733,8 +733,8 @@
   ..args,
   body,
 ) = {
-  // 验证宽高比参数
-  validate-aspect-ratio(aspect-ratio)
+  // 校验宽高比并解析页面参数（支持 16-9 / 4-3 / 任意 W-H，如 16-10）
+  let page-args = aspect-ratio-page-args(aspect-ratio)
 
   // 与默认配色深合并：允许只覆盖部分键
   let effective-colors = utils.merge-dicts((: ..default-colors), colors)
@@ -744,7 +744,7 @@
 
   show: touying-slides.with(
     config-page(
-      paper: "presentation-" + aspect-ratio,
+      ..page-args,
       fill: effective-colors.neutral-lightest,
       header-ascent: layout-config.header-ascent,
       footer-descent: layout-config.footer-descent,

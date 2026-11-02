@@ -29,3 +29,9 @@ jobs:
 
       - name: Compile presentation
         run: typst compile --root . main.typ
+
+      - name: Compile handout and article
+        run: |
+          mkdir -p build
+          typst compile --root . --input export-mode=handout main.typ build/handout.pdf
+          typst compile --root . --input export-mode=article main.typ build/article.pdf
