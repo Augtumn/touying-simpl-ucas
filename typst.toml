@@ -1,0 +1,10 @@
+[package]
+name = "touying-ucas"
+version = "0.1.0"
+entrypoint = "main.typ"
+authors = ["typst-sample contributors"]
+license = "MIT"
+description = "基于 Touying 的中文学术演示主题（中国科学院大学风格）"
+compiler = "0.15.1"
+keywords = ["presentation", "slides", "touying", "chinese"]
+categories = ["presentation"]

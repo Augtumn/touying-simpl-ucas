@@ -3,14 +3,13 @@
 // ============================================================================
 // 提供基于上下文的灵活大纲制作功能
 // 支持过滤和样式自定义
-// Version: 1.1.0
+// Version: 1.2.0
 // ============================================================================
 
 // ============================================================================
 // 常量定义 / Constants
 // ============================================================================
 
-#let DEFAULT-OUTLINE-DEPTH = 3
 #let MAX-OUTLINE-DEPTH = 6
 
 // ============================================================================
@@ -24,15 +23,6 @@
       type(level) == int and level > 0 and level <= MAX-OUTLINE-DEPTH,
       message: "level must be auto or an integer between 1 and " + str(MAX-OUTLINE-DEPTH) + ", got: " + str(level)
     )
-  }
-}
-
-/// 安全地获取数组元素
-#let safe-at(arr, index, default: none) = {
-  if arr.len() > 0 and index >= -arr.len() and index < arr.len() {
-    arr.at(index)
-  } else {
-    default
   }
 }
 
@@ -70,11 +60,14 @@
   // 参数验证
   validate-level(level)
   assert(type(outlined) == bool, message: "outlined must be boolean")
-  
-  let here = here()
-  let results = query(heading.where(outlined: outlined).before(inclusive: false, here))
-  
-  safe-at(results, -1, default: none)
+
+  let target = if level == auto {
+    heading.where(outlined: outlined)
+  } else {
+    heading.where(level: level, outlined: outlined)
+  }
+  let results = query(target.before(inclusive: false, here()))
+  results.at(-1, default: none)
 }
 
 /// 构建标题上下文信息 / Build headings context information
@@ -305,8 +298,13 @@
       let is-parent = not is-same and has-common and level < scope-path.len()
       let is-child = not is-same and has-common and level > scope-path.len()
       
-      // 兄弟节点：同级别且共享父路径
-      let is-sibling = (not is-same and level == scope-path.len() and path-len > 1 and has-common-prefix(hd.path, scope-path, path-len - 1))
+      // 兄弟节点：同级别且共享父路径。
+      // 一级标题没有父路径，彼此之间应视为兄弟（共享长度为 0 的前缀）。
+      let is-sibling = (
+        not is-same
+          and level == scope-path.len()
+          and has-common-prefix(hd.path, scope-path, path-len - 1)
+      )
 
       (
         same: is-same,
@@ -333,7 +331,8 @@
 
   // 处理空结果：返回空大纲
   if headings.len() == 0 {
-    // 使用不可能匹配的选择器生成空大纲
+    // 用不可能命中的选择器生成一个空 outline，既保持调用方可替换内容的语义，
+    // 又不会因为直接 return 而在版式中留下不可控的空洞。
     let nonsense-target = selector(<__EMPTY__>).and(<__OUTLINE__>)
     outline(target: nonsense-target, ..args)
     return
@@ -362,8 +361,8 @@
 
   // 构建选择器
   let selection = selector(headings.at(0).loc)
-  for idx in range(1, headings.len()) {
-    selection = selection.or(headings.at(idx).loc)
+  for i in range(1, headings.len()) {
+    selection = selection.or(headings.at(i).loc)
   }
 
   outline(target: selection, ..args)

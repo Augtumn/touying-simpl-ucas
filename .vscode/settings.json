@@ -1,0 +1,11 @@
+{
+  // Typst / Tinymist 推荐配置
+  "tinymist.outputPath": "$root/main.pdf",
+  "tinymist.formatterMode": "typstyle",
+  "tinymist.formatterPrintWidth": 120,
+  "tinymist.preview.refresh": "onSave",
+  "[typst]": {
+    "editor.defaultFormatter": "myriad-dreamin.tinymist",
+    "editor.formatOnSave": true
+  }
+}
