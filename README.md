@@ -252,25 +252,29 @@ typst compile --root . --input export-mode=article main.typ
 
 ### 提示框 / Callout
 
-主题内置六种提示框，颜色跟随当前配色主题（`note`/`conclusion` 使用主题色）。完整示例见 [examples/callouts.typ](examples/callouts.typ)。
+主题内置六种提示框，默认**不显示标签、不显示标题**，只有内容；颜色跟随当前配色主题（`note`/`conclusion` 使用主题色）。完整示例见 [examples/callouts.typ](examples/callouts.typ)。
 
-| 函数 | 默认标签 | 语义色 | 典型用途 |
-|---|---|---|---|
-| `#note[...]` | 注 | `primary` | 补充说明、定义 |
-| `#tip[...]` | 提示 | `success` | 操作建议、经验 |
-| `#warning[...]` | 注意 | `warning` | 风险、易错点 |
-| `#important[...]` | 重要 | `error` | 关键结论、重点 |
-| `#example[...]` | 示例 | `tertiary` | 举例说明 |
-| `#conclusion[...]` | 结论 | `primary-dark` | 收束论述、总结 |
+| 函数 | 语义色 | 典型用途 |
+|---|---|---|
+| `#note[...]` | `primary` | 补充说明、定义 |
+| `#tip[...]` | `success` | 操作建议、经验 |
+| `#warning[...]` | `warning` | 风险、易错点 |
+| `#important[...]` | `error` | 关键结论、重点 |
+| `#example[...]` | `tertiary` | 举例说明 |
+| `#conclusion[...]` | `primary-dark` | 收束论述、总结 |
 
 常用写法：
 
 ```typst
-#note[默认只显示类型标签。]
+// 默认：只有内容，没有标签和标题
+#note[默认不加标签，也不显示标题。]
 
+// 需要标题时显式传入（只显示标题文字，不显示标签）
 #tip(title: [实用技巧])[带自定义标题的提示框。]
 
-#important(title: [核心命题])[强调关键内容。]
+// 需要标签时显式开启
+#warning(label: true)[显示内置标签“注意”。]
+#important(label: [自定义标签])[标签也可以传自定义内容。]
 
 // 覆盖强调色
 #callout(kind: "note", title: [自定义颜色], color: rgb("#7a5af8"))[...]
@@ -278,10 +282,11 @@ typst compile --root . --input export-mode=article main.typ
 
 说明：
 
-- `title` 可取 `auto`（只显示标签，默认）、`none`（不显示标题行）或任意标题内容。
+- `title` 默认 `auto`，**不显示标题行**；传内容时显示标题文字。
+- `label` 默认 `none`，**不显示标签**；`true`/`auto` 显示内置标签（注/提示/注意/重要/示例/结论），也可传自定义标签内容。
 - `color:` 可覆盖强调色；框体填充和左侧边条会自动由强调色派生。
 - 框内支持 `#pause` / `#uncover` 等动画，可以在一页内逐步展开。
-- 通用入口：`#callout(kind: "note", title: ..., color: ..., body)`。
+- 通用入口：`#callout(kind: "note", title: ..., label: ..., color: ..., body)`。
 
 ## 颜色主题（`color-themes.typ`）
 

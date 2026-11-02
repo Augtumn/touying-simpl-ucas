@@ -73,7 +73,7 @@
 // 提示框 / Callout Boxes
 // ============================================================================
 
-// 内置提示框类型：标签、语义色键、标签文字颜色
+// 内置提示框类型：可选标签、语义色键、标签文字颜色
 #let _callout-kinds = (
   note: (label: "注", color: "primary", chip-text: "light"),
   tip: (label: "提示", color: "success", chip-text: "light"),
@@ -92,6 +92,7 @@
   body,
   kind: "note",
   title: auto,
+  label: none,
   color: auto,
 ) = {
   let spec = _callout-kinds.at(kind, default: none)
@@ -106,6 +107,34 @@
     self.colors.neutral-lightest
   }
   let title-fill = if kind == "warning" { accent.darken(35%) } else { accent }
+  // 默认不加标签；label: true / auto 显示内置标签，也可传自定义标签内容
+  let show-label = label != none and label != false
+  let label-body = if label == true or label == auto { spec.label } else { label }
+  // 默认不显示标题行，只有显式传入 title 时才渲染
+  let title-body = if title == none or title == auto { none } else { title }
+
+  let chip = if show-label {
+    box(
+      fill: accent,
+      radius: 2.5pt,
+      inset: (x: 0.5em, y: 0.12em),
+      text(size: 0.8em, weight: "bold", fill: chip-text-fill, label-body),
+    )
+  }
+
+  let header = if show-label and title-body != none {
+    grid(
+      columns: (auto, 1fr),
+      column-gutter: 0.6em,
+      align: horizon,
+      chip,
+      text(size: 0.95em, weight: "bold", fill: title-fill, title-body),
+    )
+  } else if show-label {
+    chip
+  } else if title-body != none {
+    text(size: 0.95em, weight: "bold", fill: title-fill, title-body)
+  }
 
   block(
     width: 100%,
@@ -117,19 +146,8 @@
     stroke: (left: 3pt + accent),
     {
       set par(justify: false)
-      if title != none {
-        grid(
-          columns: (auto, 1fr),
-          column-gutter: 0.6em,
-          align: horizon,
-          box(
-            fill: accent,
-            radius: 2.5pt,
-            inset: (x: 0.5em, y: 0.12em),
-            text(size: 0.8em, weight: "bold", fill: chip-text-fill, spec.label),
-          ),
-          if title == auto { [] } else { text(size: 0.95em, weight: "bold", fill: title-fill, title) },
-        )
+      if header != none {
+        header
         v(0.35em, weak: true)
       }
       body
@@ -141,37 +159,39 @@
 ///
 /// 用法 / Usage:
 /// ```typst
-/// #callout(kind: "note", title: [自定义标题])[内容]
+/// #callout(kind: "note")[内容]
+/// #callout(kind: "tip", title: [自定义标题])[内容]
+/// #callout(kind: "warning", label: true)[显示内置类型标签]
 /// ```
 ///
 /// 参数 / Parameters:
 /// - `body`: 内容；支持 `#pause` 等动画
 /// - `kind`: 类型，可选 `"note"`、`"tip"`、`"warning"`、`"important"`、`"example"`、`"conclusion"`
-/// - `title`: 标题；`auto` 显示类型标签，`none` 不显示标题行，也可传自定义标题内容
+/// - `title`: 标题；默认 `auto`（不显示标题行），传内容则显示标题
+/// - `label`: 标签；默认 `none`（不显示），`true`/`auto` 显示内置标签，也可传自定义标签内容
 /// - `color`: 覆盖强调色（默认跟随主题语义色）
-#let callout(body, kind: "note", title: auto, color: auto) = touying-fn-wrapper-raw(
-  _callout.with(kind: kind, title: title, color: color),
+#let callout(body, kind: "note", title: auto, label: none, color: auto) = touying-fn-wrapper-raw(
+  _callout.with(kind: kind, title: title, label: label, color: color),
   body,
 )
 
 /// 注解框 / Note box
-#let note(body, title: auto, color: auto) = callout(body, kind: "note", title: title, color: color)
+#let note(body, title: auto, label: none, color: auto) = callout(body, kind: "note", title: title, label: label, color: color)
 
 /// 提示框 / Tip box
-#let tip(body, title: auto, color: auto) = callout(body, kind: "tip", title: title, color: color)
+#let tip(body, title: auto, label: none, color: auto) = callout(body, kind: "tip", title: title, label: label, color: color)
 
 /// 注意框 / Warning box
-#let warning(body, title: auto, color: auto) = callout(body, kind: "warning", title: title, color: color)
+#let warning(body, title: auto, label: none, color: auto) = callout(body, kind: "warning", title: title, label: label, color: color)
 
 /// 重要框 / Important box
-#let important(body, title: auto, color: auto) = callout(body, kind: "important", title: title, color: color)
+#let important(body, title: auto, label: none, color: auto) = callout(body, kind: "important", title: title, label: label, color: color)
 
 /// 示例框 / Example box
-#let example(body, title: auto, color: auto) = callout(body, kind: "example", title: title, color: color)
+#let example(body, title: auto, label: none, color: auto) = callout(body, kind: "example", title: title, label: label, color: color)
 
 /// 结论框 / Conclusion box
-#let conclusion(body, title: auto, color: auto) = callout(body, kind: "conclusion", title: title, color: color)
-
+#let conclusion(body, title: auto, label: none, color: auto) = callout(body, kind: "conclusion", title: title, label: label, color: color)
 // ============================================================================
 // 颜色配置系统 / Color Configuration System
 // ============================================================================

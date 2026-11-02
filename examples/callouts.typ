@@ -42,7 +42,15 @@
   )[可以通过 `color:` 参数覆盖强调色，框内也支持 `#pause` 等动画。]
 
   #v(0.6em)
-  #note[没有标题时只显示类型标签。]
+  #note[默认不加标签、不显示标题，只有内容。]
+
+  #v(0.6em)
+  #grid(
+    columns: (1fr, 1fr),
+    gutter: 0.8em,
+    tip(label: true)[label: true 时显示内置标签“提示”。],
+    important(label: [自定义标签])[label 也可以传自定义内容。],
+  )
 
   #v(0.6em)
   #important(title: [分步出现])[
