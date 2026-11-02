@@ -70,6 +70,109 @@
 }
 
 // ============================================================================
+// 提示框 / Callout Boxes
+// ============================================================================
+
+// 内置提示框类型：标签、语义色键、标签文字颜色
+#let _callout-kinds = (
+  note: (label: "注", color: "primary", chip-text: "light"),
+  tip: (label: "提示", color: "success", chip-text: "light"),
+  warning: (label: "注意", color: "warning", chip-text: "dark"),
+  important: (label: "重要", color: "error", chip-text: "light"),
+  example: (label: "示例", color: "tertiary", chip-text: "light"),
+  conclusion: (label: "结论", color: "primary-dark", chip-text: "light"),
+)
+
+/// 提示框通用实现 / Generic callout implementation
+///
+/// 由 `touying-fn-wrapper-raw` 包一层，因此可以读取当前主题的配色，
+/// 框内也支持 `#pause` / `#only` 等动画内容。
+#let _callout(
+  self: none,
+  body,
+  kind: "note",
+  title: auto,
+  color: auto,
+) = {
+  let spec = _callout-kinds.at(kind, default: none)
+  assert(
+    spec != none,
+    message: "callout: 未知类型 \"" + str(kind) + "\"，可用类型: " + _callout-kinds.keys().join(", "),
+  )
+  let accent = if color == auto { self.colors.at(spec.color) } else { color }
+  let chip-text-fill = if spec.chip-text == "dark" {
+    self.colors.neutral-darkest
+  } else {
+    self.colors.neutral-lightest
+  }
+  let title-fill = if kind == "warning" { accent.darken(35%) } else { accent }
+
+  block(
+    width: 100%,
+    above: 0.6em,
+    below: 0.6em,
+    radius: 5pt,
+    inset: (top: 0.55em, bottom: 0.55em, left: 0.9em, right: 0.8em),
+    fill: accent.transparentize(90%),
+    stroke: (left: 3pt + accent),
+    {
+      set par(justify: false)
+      if title != none {
+        grid(
+          columns: (auto, 1fr),
+          column-gutter: 0.6em,
+          align: horizon,
+          box(
+            fill: accent,
+            radius: 2.5pt,
+            inset: (x: 0.5em, y: 0.12em),
+            text(size: 0.8em, weight: "bold", fill: chip-text-fill, spec.label),
+          ),
+          if title == auto { [] } else { text(size: 0.95em, weight: "bold", fill: title-fill, title) },
+        )
+        v(0.35em, weak: true)
+      }
+      body
+    },
+  )
+}
+
+/// 提示框 / Callout box
+///
+/// 用法 / Usage:
+/// ```typst
+/// #callout(kind: "note", title: [自定义标题])[内容]
+/// ```
+///
+/// 参数 / Parameters:
+/// - `body`: 内容；支持 `#pause` 等动画
+/// - `kind`: 类型，可选 `"note"`、`"tip"`、`"warning"`、`"important"`、`"example"`、`"conclusion"`
+/// - `title`: 标题；`auto` 显示类型标签，`none` 不显示标题行，也可传自定义标题内容
+/// - `color`: 覆盖强调色（默认跟随主题语义色）
+#let callout(body, kind: "note", title: auto, color: auto) = touying-fn-wrapper-raw(
+  _callout.with(kind: kind, title: title, color: color),
+  body,
+)
+
+/// 注解框 / Note box
+#let note(body, title: auto, color: auto) = callout(body, kind: "note", title: title, color: color)
+
+/// 提示框 / Tip box
+#let tip(body, title: auto, color: auto) = callout(body, kind: "tip", title: title, color: color)
+
+/// 注意框 / Warning box
+#let warning(body, title: auto, color: auto) = callout(body, kind: "warning", title: title, color: color)
+
+/// 重要框 / Important box
+#let important(body, title: auto, color: auto) = callout(body, kind: "important", title: title, color: color)
+
+/// 示例框 / Example box
+#let example(body, title: auto, color: auto) = callout(body, kind: "example", title: title, color: color)
+
+/// 结论框 / Conclusion box
+#let conclusion(body, title: auto, color: auto) = callout(body, kind: "conclusion", title: title, color: color)
+
+// ============================================================================
 // 颜色配置系统 / Color Configuration System
 // ============================================================================
 

@@ -39,6 +39,7 @@
 ├── theme.typ                # 主题核心（布局、样式、幻灯片函数、主题入口）
 ├── color-themes.typ         # 预设配色与自定义主题生成器
 ├── custom-outline.typ       # 上下文感知目录模块
+├── examples/callouts.typ    # 提示框组件示例
 ├── cite.bib                 # 示例参考文献
 ├── geoarchaeology.csl       # 示例参考文献样式
 ├── typst.toml               # 包元数据（Typst 0.15.1）
@@ -123,19 +124,19 @@ typst compile --root . --input export-mode=article main.typ
 
 ### 参数总览（按当前实现）
 
-| 参数               | 默认值                     | 实际作用                                                                 |
+| 参数 | 默认值 | 实际作用 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------ |
-| `aspect-ratio`   | `DEFAULT-ASPECT-RATIO`（"16-9"） | 支持 `"16-9"`、`"4-3"` 及任意 `"W-H"`（如 `"16-10"`），不合法会 `assert` |
-| `progress-bar`   | `true`                   | 控制内容页页眉进度条显示                                                 |
-| `header`         | 当前二级标题               | 页眉左侧内容函数                                                         |
-| `header-right`   | 一级标题 +`logo-header`  | 页眉右侧内容函数                                                         |
-| `footer-columns` | `(25%, 1fr, 25%)`        | 页脚三列宽度                                                             |
-| `footer-a`       | `author`，缺省回退 `authors` | 页脚左侧                                                             |
-| `footer-b`       | `short-title` 或 `title` | 页脚中间                                                                 |
-| `footer-c`       | 日期 + 页码                | 页脚右侧                                                                 |
-| `colors`         | `default-colors`         | 语义色表，与默认配色**深合并**后注入 Touying；页面背景取自 `neutral-lightest` |
-| `text-styles`    | `default-text-styles`    | 文本样式集合，保存进 `self.store.text-styles`，页眉/页脚/标题页共享       |
-| `layout-config`  | `default-layout-config`  | 边距、标题编号、目录间距、分栏 gutter、Logo 高度等，保存进 `self.store` |
+| `aspect-ratio` | `DEFAULT-ASPECT-RATIO`（"16-9"） | 支持 `"16-9"`、`"4-3"` 及任意 `"W-H"`（如 `"16-10"`），不合法会 `assert` |
+| `progress-bar` | `true` | 控制内容页页眉进度条显示 |
+| `header` | 当前二级标题 | 页眉左侧内容函数 |
+| `header-right` | 一级标题 +`logo-header` | 页眉右侧内容函数 |
+| `footer-columns` | `(25%, 1fr, 25%)` | 页脚三列宽度 |
+| `footer-a` | `author`，缺省回退 `authors` | 页脚左侧 |
+| `footer-b` | `short-title` 或 `title` | 页脚中间 |
+| `footer-c` | 日期 + 页码 | 页脚右侧 |
+| `colors` | `default-colors` | 语义色表，与默认配色**深合并**后注入 Touying；页面背景取自 `neutral-lightest` |
+| `text-styles` | `default-text-styles` | 文本样式集合，保存进 `self.store.text-styles`，页眉/页脚/标题页共享 |
+| `layout-config` | `default-layout-config` | 边距、标题编号、目录间距、分栏 gutter、Logo 高度等，保存进 `self.store` |
 
 说明：
 
@@ -249,6 +250,39 @@ typst compile --root . --input export-mode=article main.typ
 #img(place: center + horizon, path, width: auto, height: auto, caption: none, numbering: none)
 ```
 
+### 提示框 / Callout
+
+主题内置六种提示框，颜色跟随当前配色主题（`note`/`conclusion` 使用主题色）。完整示例见 [examples/callouts.typ](examples/callouts.typ)。
+
+| 函数 | 默认标签 | 语义色 | 典型用途 |
+|---|---|---|---|
+| `#note[...]` | 注 | `primary` | 补充说明、定义 |
+| `#tip[...]` | 提示 | `success` | 操作建议、经验 |
+| `#warning[...]` | 注意 | `warning` | 风险、易错点 |
+| `#important[...]` | 重要 | `error` | 关键结论、重点 |
+| `#example[...]` | 示例 | `tertiary` | 举例说明 |
+| `#conclusion[...]` | 结论 | `primary-dark` | 收束论述、总结 |
+
+常用写法：
+
+```typst
+#note[默认只显示类型标签。]
+
+#tip(title: [实用技巧])[带自定义标题的提示框。]
+
+#important(title: [核心命题])[强调关键内容。]
+
+// 覆盖强调色
+#callout(kind: "note", title: [自定义颜色], color: rgb("#7a5af8"))[...]
+```
+
+说明：
+
+- `title` 可取 `auto`（只显示标签，默认）、`none`（不显示标题行）或任意标题内容。
+- `color:` 可覆盖强调色；框体填充和左侧边条会自动由强调色派生。
+- 框内支持 `#pause` / `#uncover` 等动画，可以在一页内逐步展开。
+- 通用入口：`#callout(kind: "note", title: ..., color: ..., body)`。
+
 ## 颜色主题（`color-themes.typ`）
 
 ### 内置主题
@@ -348,6 +382,7 @@ typst compile --root . --input export-mode=article main.typ
 - 自定义 `highlight` 文本函数（随 `strong` 的 alert 着色，跟随主题 primary）
 - 通过 `outline-slide(outline-fn: ...)` 复用目录页并注入 `custom-outline`
 - 幻灯片内的次级小标题（`#subheading`，不进入标题编号/大纲）
+- 在“思考”部分使用 `#warning` / `#conclusion` 提示框突出小结与结论
 - `#show quote` 与 `#show math.equation` 的局部排版定制
 
 ## 已知行为与注意事项
@@ -416,8 +451,9 @@ typst compile --root . --input export-mode=article main.typ
 ## 开发与验证
 
 - 编译：`typst compile --root . main.typ`（另有 `handout` / `article` 导出模式，见上文）
+- 组件示例：`typst compile --root . examples/callouts.typ`
 - 语法/格式：VSCode + Tinymist（typstyle）
-- CI：GitHub Actions（`.github/workflows/build.yml`）使用 Typst 0.15.1 + Noto CJK 字体，编译 slides / handout / article 三种产物
+- CI：GitHub Actions（`.github/workflows/build.yml`）使用 Typst 0.15.1 + Noto CJK 字体，编译 slides / handout / article 以及提示框示例
 - 素材命名统一为 ASCII，避免跨平台/脚本路径问题
 - 如计划二次开发，建议按顺序阅读：
 
