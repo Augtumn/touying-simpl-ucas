@@ -116,7 +116,7 @@
   let chip = if show-label {
     box(
       fill: accent,
-      radius: 2.5pt,
+      radius: 3.5pt,
       inset: (x: 0.5em, y: 0.12em),
       text(size: 0.8em, weight: "bold", fill: chip-text-fill, label-body),
     )
@@ -140,7 +140,7 @@
     width: 100%,
     above: 0.6em,
     below: 0.6em,
-    radius: 5pt,
+    radius: 10pt,
     inset: (top: 0.55em, bottom: 0.55em, left: 0.9em, right: 0.8em),
     fill: accent.transparentize(90%),
     stroke: (left: 3pt + accent),
